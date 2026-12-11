@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="A mountain elevation guessing game." />
+        <title>Elevation Challenge</title>
+        <style>
+            :root {
+                --deep-green: #12372a;
+                --pine: #2f6954;
+                --light-green: #dce9df;
+                --cream: #f7f3e8;
+                --gold: #f0b44d;
+                --ink: #1d2b25;
+                --white: #ffffff;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                color: var(--ink);
+                background:
+                    linear-gradient(rgba(18, 55, 42, 0.82), rgba(18, 55, 42, 0.82)),
+                    url("assets/img/mountains.jpg") center / cover fixed;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+
+            .page {
+                width: min(920px, calc(100% - 2rem));
+                margin: 2rem auto;
+                overflow: hidden;
+                border-radius: 20px;
+                background: var(--cream);
+                box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+            }
+
+            header {
+                padding: 2.2rem 2rem;
+                color: var(--white);
+                background: var(--deep-green);
+                text-align: center;
+            }
+
+            header h1 {
+                margin: 0;
+                font-family: Georgia, "Times New Roman", serif;
+                font-size: clamp(2.2rem, 7vw, 4rem);
+            }
+
+            header p {
+                max-width: 620px;
+                margin: 0.6rem auto 0;
+                color: #dce9df;
+            }
+
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.75rem;
+                margin-top: 1.25rem;
+            }
+
+            .site-menu {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.25rem 1.25rem;
+                padding: 0.85rem 1.25rem;
+                background: var(--cream);
+            }
+
+            .site-menu a {
+                color: var(--deep-green);
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+            .site-menu a:hover,
+            .site-menu a:focus,
+            .site-menu a[aria-current="page"] {
+                color: var(--pine);
+                text-decoration: underline;
+            }
+
+            nav a {
+                padding: 0.5rem 0.85rem;
+                border: 1px solid rgba(255, 255, 255, 0.6);
+                border-radius: 999px;
+                color: var(--white);
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+            nav a:hover,
+            nav a:focus {
+                color: var(--deep-green);
+                background: var(--white);
+            }
+
+            main {
+                padding: 2rem;
+            }
+
+            .stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .stat {
+                padding: 1rem;
+                border-radius: 12px;
+                background: var(--light-green);
+                text-align: center;
+            }
+
+            .stat strong,
+            .stat span {
+                display: block;
+            }
+
+            .stat strong {
+                color: var(--pine);
+                font-size: 1.55rem;
+            }
+
+            .game-card {
+                padding: clamp(1.25rem, 4vw, 2.25rem);
+                border-top: 5px solid var(--gold);
+                border-radius: 14px;
+                background: var(--white);
+                box-shadow: 0 8px 24px rgba(18, 55, 42, 0.13);
+            }
+
+            .round-label {
+                margin: 0;
+                color: var(--pine);
+                font-size: 0.85rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            h2 {
+                margin: 0.35rem 0 0.65rem;
+                color: var(--deep-green);
+                font-family: Georgia, "Times New Roman", serif;
+                font-size: clamp(1.8rem, 6vw, 3rem);
+            }
+
+            .clue {
+                margin: 0 0 1.25rem;
+                color: #52635c;
+            }
+
+            .guess-form {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 0.75rem;
+            }
+
+            label {
+                grid-column: 1 / -1;
+                font-weight: 700;
+            }
+
+            input {
+                min-width: 0;
+                padding: 0.85rem 1rem;
+                border: 2px solid #aebdb5;
+                border-radius: 8px;
+                font-size: 1.05rem;
+            }
+
+            input:focus {
+                border-color: var(--pine);
+                outline: 3px solid rgba(47, 105, 84, 0.18);
+            }
+
+            button {
+                padding: 0.85rem 1.25rem;
+                border: 0;
+                border-radius: 8px;
+                color: var(--white);
+                background: var(--pine);
+                font-size: 1rem;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            button:hover,
+            button:focus {
+                background: var(--deep-green);
+            }
+
+            button:disabled {
+                cursor: not-allowed;
+                opacity: 0.55;
+            }
+
+            .feedback {
+                min-height: 1.6rem;
+                margin: 1rem 0 0;
+                font-weight: 700;
+            }
+
+            .feedback.correct {
+                color: #1c6a45;
+            }
+
+            .feedback.incorrect {
+                color: #9a3c2f;
+            }
+
+            .next-button {
+                display: none;
+                width: 100%;
+                margin-top: 1rem;
+                background: var(--deep-green);
+            }
+
+            .next-button.visible {
+                display: block;
+            }
+
+            .result-panel {
+                display: none;
+                padding: 2rem;
+                text-align: center;
+            }
+
+            .result-panel.visible {
+                display: block;
+            }
+
+            .result-panel h2 {
+                margin-top: 0;
+            }
+
+            .restart-button {
+                margin-top: 1rem;
+            }
+
+            footer {
+                padding: 1.25rem 2rem;
+                color: #dce9df;
+                background: var(--deep-green);
+                text-align: center;
+            }
+
+            footer a {
+                color: var(--gold);
+                font-weight: 700;
+            }
+
+            @media (max-width: 560px) {
+                .page {
+                    width: 100%;
+                    margin: 0;
+                    border-radius: 0;
+                }
+
+                main {
+                    padding: 1.25rem;
+                }
+
+                .stats {
+                    gap: 0.5rem;
+                }
+
+                .stat {
+                    padding: 0.75rem 0.35rem;
+                }
+
+                .guess-form {
+                    grid-template-columns: 1fr;
+                }
+
+                button {
+                    width: 100%;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="page">
+            <nav class="site-menu" aria-label="Site navigation">
+                <a href="index.html">Resume</a>
+                <a href="scratch.html">Scratch Page</a>
+                <a href="elevation-game.html" aria-current="page">Elevation Game</a>
+            </nav>
+            <header>
+                <h1>Elevation Challenge</h1>
+                <p>Guess each mountain’s elevation in feet. You get three tries and a higher-or-lower hint after every miss.</p>
+                <nav aria-label="Page navigation">
+                    <a href="scratch.html">Back to Scratch Page</a>
+                </nav>
+            </header>
+
+            <main>
+                <div class="stats" aria-label="Game statistics">
+                    <div class="stat">
+                        <span>Round</span>
+                        <strong id="round-stat">1 / 5</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Score</span>
+                        <strong id="score-stat">0</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Streak</span>
+                        <strong id="streak-stat">0</strong>
+                    </div>
+                </div>
+
+                <section class="game-card" id="game-card">
+                    <p class="round-label" id="location-label">Mountain challenge</p>
+                    <h2 id="mountain-name">Mountain Name</h2>
+                    <p class="clue" id="mountain-clue">Clue</p>
+
+                    <form class="guess-form" id="guess-form">
+                        <label for="guess-input">Your elevation guess (feet)</label>
+                        <input id="guess-input" type="number" min="0" step="1" required />
+                        <button type="submit" id="guess-button">Make Guess</button>
+                    </form>
+
+                    <p class="feedback" id="feedback" aria-live="polite"></p>
+                    <button class="next-button" id="next-button" type="button">Next Mountain</button>
+                </section>
+
+                <section class="result-panel" id="result-panel" aria-live="polite">
+                    <h2>Challenge Complete!</h2>
+                    <p id="final-message"></p>
+                    <button class="restart-button" id="restart-button" type="button">Play Again</button>
+                </section>
+            </main>
+
+            <footer>
+                <span>Created as a single-page web app.</span>
+            </footer>
+        </div>
+
+        <script>
+            const mountains = [
+                { name: "Mount Everest", elevation: 29032, location: "Nepal / China", clue: "The highest mountain above sea level on Earth." },
+                { name: "K2", elevation: 28251, location: "Pakistan / China", clue: "A steep and technically difficult peak in the Karakoram Range." },
+                { name: "Denali", elevation: 20310, location: "Alaska, USA", clue: "The tallest mountain in North America." },
+                { name: "Mount Kilimanjaro", elevation: 19341, location: "Tanzania", clue: "A famous freestanding volcanic mountain in Africa." },
+                { name: "Mount Elbrus", elevation: 18551, location: "Russia", clue: "The highest mountain in Europe." },
+                { name: "Mount Rainier", elevation: 14411, location: "Washington, USA", clue: "A massive stratovolcano visible from Seattle." },
+                { name: "Mount Whitney", elevation: 14505, location: "California, USA", clue: "The highest summit in the contiguous United States." },
+                { name: "Matterhorn", elevation: 14692, location: "Switzerland / Italy", clue: "A distinctive pyramid-shaped Alpine peak." },
+                { name: "Mount Fuji", elevation: 12389, location: "Japan", clue: "Japan’s tallest and most recognizable volcano." },
+                { name: "Mount Washington", elevation: 6288, location: "New Hampshire, USA", clue: "Known for famously extreme weather in the northeastern United States." }
+            ];
+
+            const roundStat = document.getElementById("round-stat");
+            const scoreStat = document.getElementById("score-stat");
+            const streakStat = document.getElementById("streak-stat");
+            const locationLabel = document.getElementById("location-label");
+            const mountainName = document.getElementById("mountain-name");
+            const mountainClue = document.getElementById("mountain-clue");
+            const guessForm = document.getElementById("guess-form");
+            const guessInput = document.getElementById("guess-input");
+            const guessButton = document.getElementById("guess-button");
+            const feedback = document.getElementById("feedback");
+            const nextButton = document.getElementById("next-button");
+            const gameCard = document.getElementById("game-card");
+            const resultPanel = document.getElementById("result-panel");
+            const finalMessage = document.getElementById("final-message");
+            const restartButton = document.getElementById("restart-button");
+
+            let gameMountains = [];
+            let round = 0;
+            let score = 0;
+            let streak = 0;
+            let bestStreak = 0;
+            let attempts = 0;
+            let roundComplete = false;
+
+            function shuffle(items) {
+                return [...items].sort(() => Math.random() - 0.5);
+            }
+
+            function formatFeet(value) {
+                return `${value.toLocaleString()} ft`;
+            }
+
+            function updateStats() {
+                roundStat.textContent = `${Math.min(round + 1, 5)} / 5`;
+                scoreStat.textContent = score;
+                streakStat.textContent = streak;
+            }
+
+            function loadRound() {
+                roundComplete = false;
+                attempts = 0;
+                const mountain = gameMountains[round];
+
+                locationLabel.textContent = mountain.location;
+                mountainName.textContent = mountain.name;
+                mountainClue.textContent = mountain.clue;
+                feedback.textContent = "";
+                feedback.className = "feedback";
+                guessInput.value = "";
+                guessInput.disabled = false;
+                guessButton.disabled = false;
+                nextButton.classList.remove("visible");
+                guessInput.focus();
+                updateStats();
+            }
+
+            function finishRound(message, className) {
+                roundComplete = true;
+                feedback.textContent = message;
+                feedback.className = `feedback ${className}`;
+                guessInput.disabled = true;
+                guessButton.disabled = true;
+                nextButton.classList.add("visible");
+                nextButton.textContent = round === 4 ? "See Final Score" : "Next Mountain";
+            }
+
+            function submitGuess(event) {
+                event.preventDefault();
+                if (roundComplete) {
+                    return;
+                }
+
+                const guess = Number(guessInput.value);
+                if (!Number.isFinite(guess) || guess < 0) {
+                    feedback.textContent = "Enter a valid elevation in feet.";
+                    feedback.className = "feedback incorrect";
+                    return;
+                }
+
+                const mountain = gameMountains[round];
+                attempts += 1;
+
+                if (Math.abs(guess - mountain.elevation) <= 250) {
+                    const points = [100, 70, 40][attempts - 1];
+                    score += points;
+                    streak += 1;
+                    bestStreak = Math.max(bestStreak, streak);
+                    updateStats();
+                    finishRound(`Correct! ${mountain.name} is ${formatFeet(mountain.elevation)}. You earned ${points} points.`, "correct");
+                    return;
+                }
+
+                if (attempts >= 3) {
+                    streak = 0;
+                    updateStats();
+                    finishRound(`The answer is ${formatFeet(mountain.elevation)}. Your streak has reset.`, "incorrect");
+                    return;
+                }
+
+                const hint = guess < mountain.elevation ? "higher" : "lower";
+                streak = 0;
+                updateStats();
+                feedback.textContent = `${formatFeet(guess)} is too ${guess < mountain.elevation ? "low" : "high"}. Try ${hint} — ${3 - attempts} ${3 - attempts === 1 ? "try" : "tries"} left.`;
+                feedback.className = "feedback incorrect";
+                guessInput.select();
+            }
+
+            function showFinalScore() {
+                gameCard.style.display = "none";
+                resultPanel.classList.add("visible");
+                const rating = score >= 400 ? "Mountain expert!" : score >= 250 ? "Strong summit skills!" : "Keep climbing!";
+                finalMessage.textContent = `${rating} You scored ${score} points with a best streak of ${bestStreak}.`;
+            }
+
+            function nextRound() {
+                if (round < 4) {
+                    round += 1;
+                    loadRound();
+                } else {
+                    showFinalScore();
+                }
+            }
+
+            function startGame() {
+                gameMountains = shuffle(mountains).slice(0, 5);
+                round = 0;
+                score = 0;
+                streak = 0;
+                bestStreak = 0;
+                gameCard.style.display = "block";
+                resultPanel.classList.remove("visible");
+                loadRound();
+            }
+
+            guessForm.addEventListener("submit", submitGuess);
+            nextButton.addEventListener("click", nextRound);
+            restartButton.addEventListener("click", startGame);
+
+            startGame();
+        </script>
+    </body>
+</html>
